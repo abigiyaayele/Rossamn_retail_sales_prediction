@@ -4,13 +4,13 @@ import warnings
 import matplotlib.pyplot as plt
 import seaborn as sns
 from functools import reduce
-from xxlimited import Str
+
 import os,sys
 from sklearn.impute import SimpleImputer
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import OneHotEncoder, MinMaxScaler
 from sklearn.pipeline import Pipeline
-from scripts.logger import logger
+from logger import logger
 
 # read and process data
 class ReadData():
@@ -195,7 +195,7 @@ class Clean():
         self.logger.info(f"Successfully changed columns type to {data_type}")
         return self.df
     
-    def replace_outlier_with_median(self, dataFrame: pd.DataFrame, feature: Str) -> pd.DataFrame:
+    def replace_outlier_with_median(self, dataFrame: pd.DataFrame, feature: str) -> pd.DataFrame:
 
         Q1 = dataFrame[feature].quantile(0.25)
         Q3 = dataFrame[feature].quantile(0.75)

@@ -1,0 +1,10 @@
+{
+  "LSTM": {
+    "MAE": 599.0,
+    "R2": 0.915
+  },
+  "Baseline: same day two weeks earlier": {
+    "MAE": 391.6,
+    "R2": 0.9495
+  }
+}
