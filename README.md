@@ -46,7 +46,11 @@ The LSTM **loses** to the baseline. It has only 942 days to learn from, and it d
 
 ![Feature importance](images/feature_importance.png)
 
-The store's own past sales for that weekday and promo setting matter most by far. The other features make small corrections. `Customers` is never used, because future customer numbers are unknown.
+This chart uses **SHAP**, which splits each forecast between the features. SHAP starts from the model's typical forecast, and the parts add up exactly to the final one. The app shows the same split for any single forecast, under "Why this forecast?".
+
+The store's own past sales for that weekday and promo setting matter most by far. `Promo` itself looks unimportant only because that average already includes the promo effect. `Customers` is never used, because future customer numbers are unknown.
+
+SHAP explains what the model does. It does not prove what causes sales to rise.
 
 ## How it works
 
@@ -55,6 +59,35 @@ The store's own past sales for that weekday and promo setting matter most by far
 3. **Features:** calendar, promotions, holidays, store type, competition, and the store's past average sales, learned from training dates only.
 4. **Train** on log(sales), so a 10% miss counts the same in a small store and a large one.
 5. **Final model:** trained again on all the data, for the app.
+
+## Prediction API
+
+`api.py` serves the same model with FastAPI, so other software can ask for a forecast.
+
+```sh
+uvicorn api:app
+curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
+  -d '{"store": 1, "day": "2015-08-03", "promo": true}'
+```
+
+It returns €6,096 with a range of €5,353 to €7,403 and the five main SHAP reasons:
+
+```json
+{"store": 1, "day": "2015-08-03", "open": true, "predicted_sales": 6096.01, "low": 5352.5, "high": 7402.94,
+ "top_reasons": [{"feature": "StoreDayPromoAvgSales", "effect_pct": -9.3}, "..."]}
+```
+
+An unknown store gives error 404, and a date outside the six forecast weeks gives 422. Open `localhost:8000/docs` to try it in the browser.
+
+## Experiment tracking
+
+Each training run is recorded with **MLflow**: one run per model, with its settings and its validation and test scores. The chosen model's run also keeps the model file and the charts. After training, compare the runs with:
+
+```sh
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Then open `localhost:5000` and choose the `rossmann-sales` experiment. The records stay on your computer and are not in the repository.
 
 ## Run it
 
@@ -79,9 +112,13 @@ python -m pytest
 
 ```
 app.py               Streamlit app
+api.py               prediction API (FastAPI)
 forecast/
   features.py        cleaning, date split and features
   train.py           compares the models and saves the best one
+  predict.py         uses the saved model, for both the app and the API
+  explain.py         SHAP explanations
+  tracking.py        MLflow records
   lstm.py            LSTM and its baseline
   metrics.py         the scores
   plots.py           the charts

@@ -6,6 +6,11 @@ pandas==3.0.5
 matplotlib==3.11.2
 altair>=5
 streamlit==1.69.0
-# Only for forecast/lstm.py and the tests
+shap==0.54.1
+fastapi
+uvicorn
+# Only for training and the tests
+mlflow==3.19.0
+httpx
 torch>=2.6
 pytest>=8
