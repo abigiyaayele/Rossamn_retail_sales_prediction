@@ -1,0 +1,60 @@
+{
+  "validation": {
+    "Baseline": {
+      "MAE": 788.1,
+      "WAPE_pct": 10.82,
+      "RMSPE": 0.1533,
+      "R2": 0.8686
+    },
+    "Random forest": {
+      "MAE": 736.0,
+      "WAPE_pct": 10.11,
+      "RMSPE": 0.1416,
+      "R2": 0.8826
+    },
+    "Gradient boosting": {
+      "MAE": 707.4,
+      "WAPE_pct": 9.72,
+      "RMSPE": 0.1318,
+      "R2": 0.8955
+    }
+  },
+  "test": {
+    "Baseline": {
+      "MAE": 744.0,
+      "WAPE_pct": 10.66,
+      "RMSPE": 0.1468,
+      "R2": 0.8683
+    },
+    "Random forest": {
+      "MAE": 689.0,
+      "WAPE_pct": 9.87,
+      "RMSPE": 0.1445,
+      "R2": 0.891
+    },
+    "Gradient boosting": {
+      "MAE": 625.4,
+      "WAPE_pct": 8.96,
+      "RMSPE": 0.1292,
+      "R2": 0.9098
+    }
+  },
+  "best_model": "Gradient boosting",
+  "range_80pct": {
+    "low_factor": 0.878,
+    "high_factor": 1.2144,
+    "test_days_inside_pct": 82.3
+  },
+  "same_model_random_split": {
+    "MAE": 485.8,
+    "WAPE_pct": 6.98,
+    "RMSPE": 0.1113,
+    "R2": 0.9464
+  },
+  "periods": {
+    "test_start": "2015-06-20",
+    "test_end": "2015-07-31",
+    "test_rows": 40282,
+    "train_rows_before_test": 804056
+  }
+}
