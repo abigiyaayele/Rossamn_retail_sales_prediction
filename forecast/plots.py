@@ -44,7 +44,7 @@ def plot_importance(names, values, path, top=10):
     ranked = sorted(zip(names, values), key=lambda p: -p[1])[:top]
     names, values = zip(*ranked)
     _bars(names, values, [f"{v:.3f}" for v in values], "What the forecast depends on most",
-          "How much the log-sales error grows when the feature is shuffled", path, BLUE)
+          "Average SHAP value, ignoring the sign (0.1 moves a forecast by about 10%)", path, BLUE)
 
 
 def plot_actual_vs_predicted(dates, actual, predicted, path):

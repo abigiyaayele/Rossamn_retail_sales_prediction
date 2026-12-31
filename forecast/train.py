@@ -8,12 +8,13 @@ import json
 import joblib
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
-from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
 
+from forecast.explain import make_explainer, mean_abs_shap
 from forecast.features import FEATURES, SalesHistory, build_features, load_data, split_by_date
 from forecast.metrics import scores
 from forecast.plots import plot_actual_vs_predicted, plot_importance, plot_model_comparison
+from forecast.tracking import log_run
 
 MODELS = {
     "Random forest": lambda: RandomForestRegressor(
@@ -86,13 +87,10 @@ def main(data_folder):
     results["same_model_random_split"] = scores(rand_test["Sales"], predict(model, history, store, rand_test))
 
     # 4. Charts
-    sample = test.sample(20_000, random_state=42)
-    importance = permutation_importance(
-        best_model, build_features(sample, store, best_history), np.log1p(sample["Sales"]),
-        scoring="neg_mean_absolute_error", n_repeats=3, random_state=42,
-    )
+    sample = build_features(test.sample(3000, random_state=42), store, best_history)
+    importance = mean_abs_shap(make_explainer(best_model), sample)
     plot_model_comparison(results["test"], "images/model_comparison.png")
-    plot_importance(FEATURES, importance.importances_mean, "images/feature_importance.png")
+    plot_importance(FEATURES, importance, "images/feature_importance.png")
     plot_actual_vs_predicted(test["Date"], actual, best_pred, "images/actual_vs_predicted.png")
 
     # 5. Final model for the app: learn from every date available
@@ -108,6 +106,14 @@ def main(data_folder):
     }
     with open("reports/metrics.json", "w") as f:
         json.dump(results, f, indent=2)
+
+    # 6. Record every model in MLflow, with the final files attached to the chosen one
+    split = {"train_until": f"{past.Date.max():%F}", "test_days": test["Date"].nunique()}
+    charts = [f"images/{n}.png" for n in ("model_comparison", "feature_importance", "actual_vs_predicted")]
+    for name in ["Baseline", *MODELS]:
+        params = {k: v for k, v in MODELS[name]().get_params().items() if v is not None} if name in MODELS else {}
+        files = ["model/sales_model.joblib", "reports/metrics.json", *charts] if name == best else []
+        log_run(name, {**split, **params}, results["validation"][name], results["test"][name], name == best, files)
     print(json.dumps(results, indent=2))
 
 

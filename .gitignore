@@ -162,3 +162,8 @@ cython_debug/
 # Kaggle data
 data/*.csv
 file.log
+
+# MLflow runs
+mlflow.db
+mlruns/
+mlartifacts/
